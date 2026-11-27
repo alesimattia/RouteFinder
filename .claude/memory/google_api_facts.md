@@ -10,6 +10,8 @@ Fatti confermati sulla documentazione ufficiale Google Maps Platform e render.co
 - L'Italia è nell'elenco ufficiale delle regioni dell'eco-routing in auto.
 - `emissionType`: `GASOLINE`, `DIESEL`, `HYBRID`, `ELECTRIC` (default `GASOLINE`); niente GPL nè metano.
 - Rotta eco uguale alla veloce: una sola rotta con entrambe le etichette `DEFAULT_ROUTE` e `FUEL_EFFICIENT`.
+- Senza `requestedReferenceRoutes` e con `computeAlternativeRoutes` al default la risposta "contains just one route", etichettata `DEFAULT_ROUTE` ("the default 'best' route"), calcolata "without factoring in fuel or energy-efficiency": con `eco=false` il carburante non cambia il tracciato. Con `computeAlternativeRoutes=true` arrivano anche rotte `DEFAULT_ROUTE_ALTERNATE` (sul percorso dell'utente due, da 11,9 e 16,4 km contro 10,5).
+- Static API, pagina "Get Started": un'immagine a `scale=2` in un `img` dimensionato via CSS è un uso descritto ("The browser will downsize the image to the correct size, without loss of quality"); sotto i 180 px di larghezza la mappa ha un logo ridotto. La pagina delle policy specifica della Static API non si trova (404): valgono i Terms §3(b), che vietano di modificare, coprire o togliere l'attribuzione.
 - Field mask obbligatorio (`X-Goog-FieldMask`), chiave in `X-Goog-Api-Key`.
 - SKU: `TRAFFIC_AWARE_OPTIMAL` → Compute Routes **Pro**, 5 000 chiamate gratuite al mese, poi 10 $ ogni mille; `TOLLS` o `TRAFFIC_ON_POLYLINE` → Enterprise. Static Maps Essentials, 10 000 gratuite.
 - Static API: `size` massimo 640x640 a `scale=1` e `scale=2`; `scale=2` raddoppia i pixel a parità di copertura. Zoom intero, URL fino a 16 384 caratteri.
@@ -19,7 +21,7 @@ Fatti confermati sulla documentazione ufficiale Google Maps Platform e render.co
 - render.com, log: il health check interno arriva ogni pochi secondi da un IP privato 10.x senza `X-Forwarded-For`; il traffico pubblico passa dal proxy, che uvicorn considera fidato, e appare con l'IP reale e porta `:0`. `RenderHealthCheckFilter` in `main.py` scarta solo `/health` 2xx da IP privato non loopback.
 - Cache del percorso a 60 s: una richiesta a qualche minuto dalla precedente va in miss e porta il traffico aggiornato. Ogni richiesta a `/route` fa una chiamata a Routes API e una a Static API, quindi le 5 000 gratuite al mese della Routes Pro reggono circa 160 richieste al giorno.
 
-Misure di CPU su PC-030 (percorso sintetico, base finta): per una richiesta di circa 600x300 px fit 35-80 ms, composizione Floyd 30-50 ms, codifica arduino 1,5 ms; `map_fit._densify()` è il 76% del fit. Sul free tier da 0,1 CPU la parte di CPU sale nell'ordine del secondo.
+Misure di CPU su PC-197 (percorso sintetico, base finta): per una richiesta di circa 600x300 px fit 35-80 ms, composizione Floyd 30-50 ms, codifica arduino 1,5 ms; `map_fit._densify()` è il 76% del fit. Sul free tier da 0,1 CPU la parte di CPU sale nell'ordine del secondo.
 
 Verificato con chiamate reali (Ancona 43.6158,13.5189 -> 43.5,13.3, server locale con `uvicorn --env-file .env`): `routes.staticDuration` arriva (riga del ritardo presente, "+0 min" a traffico scorrevole); `TRAFFIC_AWARE_OPTIMAL` risponde in ~220 ms, ben sotto il timeout di 15 s; Static API 140-300 ms a circa 600 px, ~650 ms a 1280 (`scale=2`); logo "Google" e "Map data ©2026 Google" leggibili anche dopo il dither a 1 bit. Su quella tratta l'API ha restituito una sola rotta (log "eco assente").
 
