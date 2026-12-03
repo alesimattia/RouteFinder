@@ -58,7 +58,7 @@ def exercise_worst_cases() -> None:
     from tests.test_core import _route_payload
 
     computed_at = datetime(2026, 11, 6, 7, 42, tzinfo=ZoneInfo("Europe/Rome"))
-    main.compute_routes = lambda origin, destination, fuel, api_key: routes_api.parse_response(
+    main.compute_routes = lambda origin, destination, fuel, api_key, eco=True: routes_api.parse_response(
         _route_payload(), computed_at)
     main.fetch_base_map = lambda viewport, key: Image.new(
         "RGB", (viewport.width, viewport.height), (230, 230, 230))
